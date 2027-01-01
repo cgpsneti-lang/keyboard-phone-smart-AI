@@ -17,10 +17,14 @@ class SmartKeyboardService : InputMethodService() {
     override fun onCreateInputView(): View {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(5, 7, 5, 7)
+            setPadding(dp(5), dp(7), dp(5), dp(7))
+            minimumHeight = dp(300)
             setBackgroundColor(Color.rgb(22, 25, 31))
         }
-        val toolbar = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        val toolbar = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            minimumHeight = dp(42)
+        }
         listOf("AI Tools", "GIFs", "Clipboard", "🎙").forEach { label ->
             toolbar.addView(key(label, 12f) {
                 val message = when (label) {
@@ -36,7 +40,10 @@ class SmartKeyboardService : InputMethodService() {
         val rows = if (!symbols) listOf("qwertyuiop", "asdfghjkl", "⇧zxcvbnm⌫")
             else listOf("1234567890", "@#$%&-*+()", "!?.,:;'⌫")
         rows.forEach { row ->
-            val line = LinearLayout(this).apply { gravity = Gravity.CENTER }
+            val line = LinearLayout(this).apply {
+                gravity = Gravity.CENTER
+                minimumHeight = dp(54)
+            }
             row.forEach { ch ->
                 val label = when (ch) {
                     '⇧' -> "⇧"
@@ -53,7 +60,10 @@ class SmartKeyboardService : InputMethodService() {
             }
             panel.addView(line)
         }
-        val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        val bottom = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            minimumHeight = dp(56)
+        }
         bottom.addView(key("?123", 14f) { symbols = !symbols; setInputView(onCreateInputView()) }, weighted(1.4f))
         bottom.addView(key("😊", 18f) { currentInputConnection?.commitText("😊", 1) }, weighted())
         bottom.addView(key(",", 18f) { currentInputConnection?.commitText(",", 1) }, weighted())
@@ -68,8 +78,10 @@ class SmartKeyboardService : InputMethodService() {
         return panel
     }
 
-    private fun weighted(weight: Float = 1f) = LinearLayout.LayoutParams(0, 48, weight).apply {
-        setMargins(2, 3, 2, 3)
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun weighted(weight: Float = 1f) = LinearLayout.LayoutParams(0, dp(52), weight).apply {
+        setMargins(dp(2), dp(3), dp(2), dp(3))
     }
 
     private fun key(label: String, size: Float, action: () -> Unit) = TextView(this).apply {
